@@ -1,0 +1,23 @@
+<div class="input-container">
+  <div class="input-wrapper">
+    <textarea
+      [(ngModel)]="message"
+      (keydown)="onKeydown($event)"
+      placeholder="Type your message... (Enter to send, Shift+Enter for new line)"
+      [disabled]="disabled"
+      rows="1"
+      class="message-input"
+    ></textarea>
+    <button
+      class="send-btn"
+      (click)="onSubmit()"
+      [disabled]="!message.trim() || disabled"
+      title="Send message"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+    </button>
+  </div>
+  <p class="input-hint">AI assistant may make mistakes. Verify important information.</p>
+</div>

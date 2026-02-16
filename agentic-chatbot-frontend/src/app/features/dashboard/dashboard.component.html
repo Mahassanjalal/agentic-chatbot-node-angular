@@ -1,0 +1,33 @@
+<div class="dashboard">
+  <div class="dashboard-header">
+    <h1>Welcome{{ user?.name ? ', ' + user.name : '' }}</h1>
+    <p>Your AI-powered organization assistant is ready to help</p>
+  </div>
+
+  <div class="quick-action">
+    <button class="btn-primary-lg" (click)="startChat()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      Start New Conversation
+    </button>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card" *ngFor="let feature of features" (click)="navigateTo(feature.route)">
+      <span class="feature-icon">{{ feature.icon }}</span>
+      <h3>{{ feature.title }}</h3>
+      <p>{{ feature.description }}</p>
+      <button class="btn-feature">{{ feature.action }} →</button>
+    </div>
+  </div>
+
+  <div class="info-banner" *ngIf="user?.role === 'guest'">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+    </svg>
+    <div>
+      <strong>Guest Mode</strong> — You have limited access. <a routerLink="/auth/register">Create an account</a> for full features including appointment booking and ticket tracking.
+    </div>
+  </div>
+</div>

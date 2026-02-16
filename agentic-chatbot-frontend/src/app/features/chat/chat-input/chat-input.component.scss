@@ -1,0 +1,79 @@
+.input-container {
+  padding: 1rem 1.5rem;
+  background: #0f172a;
+  border-top: 1px solid #334155;
+}
+
+.input-wrapper {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 0.5rem;
+  transition: border-color 0.2s;
+
+  &:focus-within {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  }
+}
+
+.message-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #e2e8f0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  padding: 0.5rem;
+  resize: none;
+  min-height: 24px;
+  max-height: 150px;
+  font-family: inherit;
+
+  &:focus {
+    outline: none;
+  }
+
+  &::placeholder {
+    color: #64748b;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.send-btn {
+  background: #6366f1;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  padding: 0.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+
+  &:hover:not(:disabled) {
+    background: #4f46e5;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.input-hint {
+  text-align: center;
+  font-size: 0.7rem;
+  color: #475569;
+  margin: 0.5rem 0 0;
+}

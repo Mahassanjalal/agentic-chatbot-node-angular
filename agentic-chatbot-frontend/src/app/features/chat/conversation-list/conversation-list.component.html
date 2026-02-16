@@ -1,0 +1,27 @@
+<div class="conversation-items">
+  <div
+    *ngFor="let conv of conversations"
+    class="conversation-item"
+    [class.active]="conv.id === currentConversationId"
+    (click)="onSelect(conv.id)"
+  >
+    <div class="conv-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+    </div>
+    <div class="conv-details">
+      <span class="conv-title">{{ conv.title }}</span>
+      <span class="conv-time">{{ getTimeAgo(conv.updatedAt) }}</span>
+    </div>
+    <button class="btn-delete" (click)="onDelete(conv.id, $event)" title="Delete conversation">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+      </svg>
+    </button>
+  </div>
+
+  <div *ngIf="conversations.length === 0" class="no-conversations">
+    No conversations yet
+  </div>
+</div>
