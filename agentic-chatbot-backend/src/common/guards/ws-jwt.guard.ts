@@ -27,7 +27,8 @@ export class WsJwtGuard implements CanActivate {
   }
 
   private extractTokenFromHandshake(client: Socket): string | undefined {
-    const auth = client.handshake.auth?.token ||
+    const auth =
+      client.handshake.auth?.token ||
       client.handshake.headers?.authorization?.split(' ')[1];
     return auth;
   }

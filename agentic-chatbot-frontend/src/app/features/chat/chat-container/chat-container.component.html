@@ -64,32 +64,50 @@
 
     <!-- Messages -->
     <div class="messages-area" #messagesContainer>
+      <!-- Medical Disclaimer Banner -->
+      <div class="medical-disclaimer" *ngIf="messages.length === 0 || showDisclaimer">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12" y2="17"/>
+        </svg>
+        <p><strong>Medical Disclaimer:</strong> This AI assistant provides general health information only. It does NOT provide medical diagnoses or treatment recommendations. For medical emergencies, call 911 or go to your nearest emergency room.</p>
+      </div>
+
       <div *ngIf="messages.length === 0" class="empty-state">
-        <div class="empty-icon">
+        <div class="empty-icon healthcare-icon">
           <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" />
-            <path d="m2 14 6 6" /><path d="m16 14 6 6" />
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
           </svg>
         </div>
-        <h3>Welcome to Agentic AI Assistant</h3>
+        <h3>Welcome to Healthcare Patient Support</h3>
         <p>I can help you with:</p>
-        <div class="capabilities">
-          <div class="capability">
-            <span class="cap-icon">📋</span>
-            <span>Organization rules & regulations</span>
-          </div>
+        <div class="capabilities healthcare-capabilities">
           <div class="capability">
             <span class="cap-icon">📅</span>
-            <span>Appointment booking</span>
+            <span>Appointment scheduling</span>
           </div>
           <div class="capability">
-            <span class="cap-icon">🎫</span>
-            <span>Support ticket management</span>
+            <span class="cap-icon">🩺</span>
+            <span>Symptom guidance (non-diagnostic)</span>
           </div>
           <div class="capability">
-            <span class="cap-icon">❓</span>
-            <span>FAQ & general queries</span>
+            <span class="cap-icon">💳</span>
+            <span>Insurance & billing questions</span>
           </div>
+          <div class="capability">
+            <span class="cap-icon">📋</span>
+            <span>Follow-up care reminders</span>
+          </div>
+          <div class="capability">
+            <span class="cap-icon">👨‍⚕️</span>
+            <span>Connect with a nurse or doctor</span>
+          </div>
+          <div class="capability">
+            <span class="cap-icon">🏥</span>
+            <span>Facility information & hours</span>
+          </div>
+        </div>
+        <div class="emergency-notice">
+          <strong>⚠️ For emergencies, call 911 or go to your nearest emergency room.</strong>
         </div>
       </div>
 

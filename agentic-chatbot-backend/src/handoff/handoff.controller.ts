@@ -23,13 +23,19 @@ export class HandoffController {
 
   @Post(':id/assign')
   @Roles(Role.ADMIN, Role.AGENT)
-  async assignHandoff(@Param('id') id: string, @Body('agentId') agentId: string) {
+  async assignHandoff(
+    @Param('id') id: string,
+    @Body('agentId') agentId: string,
+  ) {
     return this.handoffService.assignHandoff(id, agentId);
   }
 
   @Post(':id/resolve')
   @Roles(Role.ADMIN, Role.AGENT)
-  async resolveHandoff(@Param('id') id: string, @Body('resolution') resolution: string) {
+  async resolveHandoff(
+    @Param('id') id: string,
+    @Body('resolution') resolution: string,
+  ) {
     return this.handoffService.resolveHandoff(id, resolution);
   }
 }

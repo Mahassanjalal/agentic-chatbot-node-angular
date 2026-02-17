@@ -1,11 +1,24 @@
-<div class="message" [class.user-message]="isUser" [class.assistant-message]="!isUser && !isSystem" [class.system-message]="isSystem">
+<div class="message" 
+     [class.user-message]="isUser" 
+     [class.assistant-message]="!isUser && !isSystem" 
+     [class.system-message]="isSystem"
+     [class.emergency-message]="isEmergencyMessage"
+     [class.safety-message]="isSafetyMessage">
   <!-- Avatar -->
-  <div class="message-avatar" *ngIf="!isUser && !isSystem">
-    <span>AI</span>
+  <div class="message-avatar" *ngIf="!isUser && !isSystem" [class.emergency-avatar]="isEmergencyMessage">
+    <span>{{ isEmergencyMessage ? '!' : 'AI' }}</span>
   </div>
 
   <div class="message-content-wrapper">
     <div class="message-bubble">
+      <!-- Emergency Banner -->
+      <div class="emergency-banner" *ngIf="isEmergencyMessage">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12" y2="17"/>
+        </svg>
+        <span>Important Safety Information</span>
+      </div>
+
       <!-- Tool Calls Badge -->
       <div class="tool-calls" *ngIf="hasToolCalls">
         <div class="tool-badge" *ngFor="let tool of message.toolCalls">
@@ -18,6 +31,11 @@
 
       <!-- Message Content -->
       <div class="message-text" [innerHTML]="formattedContent"></div>
+
+      <!-- Medical Disclaimer Footer -->
+      <div class="medical-footer" *ngIf="hasMedicalDisclaimer">
+        <small>This information is for guidance only and does not constitute medical advice.</small>
+      </div>
     </div>
 
     <span class="message-time" *ngIf="formattedTime">{{ formattedTime }}</span>

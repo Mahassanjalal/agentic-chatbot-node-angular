@@ -1,4 +1,8 @@
-import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
@@ -12,7 +16,12 @@ export class UsersService {
     private usersRepository: Repository<User>,
   ) {}
 
-  async create(email: string, password: string, name: string, role: Role = Role.USER): Promise<User> {
+  async create(
+    email: string,
+    password: string,
+    name: string,
+    role: Role = Role.USER,
+  ): Promise<User> {
     const existing = await this.usersRepository.findOne({ where: { email } });
     if (existing) {
       throw new ConflictException('User with this email already exists');

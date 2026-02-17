@@ -13,7 +13,12 @@ export class AuthService {
 
   async register(email: string, password: string, name: string) {
     const user = await this.usersService.create(email, password, name);
-    const payload = { sub: user.id, email: user.email, role: user.role, name: user.name };
+    const payload = {
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+      name: user.name,
+    };
     return {
       access_token: this.jwtService.sign(payload),
       user: {
@@ -31,12 +36,20 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const isPasswordValid = await this.usersService.validatePassword(user, password);
+    const isPasswordValid = await this.usersService.validatePassword(
+      user,
+      password,
+    );
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const payload = { sub: user.id, email: user.email, role: user.role, name: user.name };
+    const payload = {
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+      name: user.name,
+    };
     return {
       access_token: this.jwtService.sign(payload),
       user: {
@@ -50,7 +63,12 @@ export class AuthService {
 
   async getGuestToken() {
     const guestId = `guest_${uuidv4()}`;
-    const payload = { sub: guestId, role: Role.GUEST, name: 'Guest', isGuest: true };
+    const payload = {
+      sub: guestId,
+      role: Role.GUEST,
+      name: 'Guest',
+      isGuest: true,
+    };
     return {
       access_token: this.jwtService.sign(payload, { expiresIn: '4h' }),
       user: {

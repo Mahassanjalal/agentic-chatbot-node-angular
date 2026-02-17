@@ -20,7 +20,12 @@ export class RagService {
     });
   }
 
-  async addDocument(title: string, content: string, category: string, metadata?: any): Promise<KnowledgeDocument> {
+  async addDocument(
+    title: string,
+    content: string,
+    category: string,
+    metadata?: any,
+  ): Promise<KnowledgeDocument> {
     let embedding: number[] | null = null;
 
     try {
@@ -29,18 +34,23 @@ export class RagService {
       this.logger.warn(`Failed to generate embedding for document: ${title}`);
     }
 
-    const doc = this.docRepo.create({
+    const docData = {
       title,
       content,
       category,
-      embedding: embedding ? JSON.stringify(embedding) : null,
-      metadata: metadata ? JSON.stringify(metadata) : null,
-    });
+      embedding: embedding ? JSON.stringify(embedding) : undefined,
+      metadata: metadata ? JSON.stringify(metadata) : undefined,
+    } as Partial<KnowledgeDocument>;
 
+    const doc = this.docRepo.create(docData);
     return this.docRepo.save(doc);
   }
 
-  async search(query: string, limit: number = 5, category?: string): Promise<any> {
+  async search(
+    query: string,
+    limit: number = 5,
+    category?: string,
+  ): Promise<any> {
     try {
       // Try vector search first
       const queryEmbedding = await this.generateEmbedding(query);
@@ -49,7 +59,7 @@ export class RagService {
       if (results.length > 0) {
         return {
           success: true,
-          results: results.map(r => ({
+          results: results.map((r) => ({
             title: r.title,
             content: r.content,
             category: r.category,
@@ -59,7 +69,9 @@ export class RagService {
         };
       }
     } catch (error) {
-      this.logger.warn(`Vector search failed, falling back to text search: ${error.message}`);
+      this.logger.warn(
+        `Vector search failed, falling back to text search: ${error.message}`,
+      );
     }
 
     // Fallback to text search
@@ -83,8 +95,8 @@ export class RagService {
 
     // Calculate cosine similarity for each document
     const scored = docs
-      .filter(doc => doc.embedding)
-      .map(doc => {
+      .filter((doc) => doc.embedding)
+      .map((doc) => {
         const docEmbedding = JSON.parse(doc.embedding) as number[];
         const score = this.cosineSimilarity(queryEmbedding, docEmbedding);
         return { ...doc, score };
@@ -95,7 +107,11 @@ export class RagService {
     return scored;
   }
 
-  private async textSearch(query: string, limit: number, category?: string): Promise<any> {
+  private async textSearch(
+    query: string,
+    limit: number,
+    category?: string,
+  ): Promise<any> {
     const queryBuilder = this.docRepo
       .createQueryBuilder('doc')
       .where('doc.isActive = :active', { active: true });
@@ -105,7 +121,10 @@ export class RagService {
     }
 
     // Simple text matching
-    const words = query.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+    const words = query
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((w) => w.length > 2);
     if (words.length > 0) {
       const conditions = words.map((word, i) => {
         queryBuilder.setParameter(`word${i}`, `%${word}%`);
@@ -118,7 +137,7 @@ export class RagService {
 
     return {
       success: true,
-      results: results.map(r => ({
+      results: results.map((r) => ({
         title: r.title,
         content: r.content,
         category: r.category,
@@ -145,7 +164,9 @@ export class RagService {
   }
 
   private async generateEmbedding(text: string): Promise<number[]> {
-    const model = this.configService.get<string>('openai.embeddingModel') || 'text-embedding-3-small';
+    const model =
+      this.configService.get<string>('openai.embeddingModel') ||
+      'text-embedding-3-small';
     const response = await this.openai.embeddings.create({
       model,
       input: text.substring(0, 8000), // Truncate to fit token limits

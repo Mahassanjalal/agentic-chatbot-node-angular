@@ -20,7 +20,7 @@ export class ChatController {
   @Post('conversations')
   async createConversation(@CurrentUser() user: any) {
     if (user.isGuest) {
-      return this.chatService.createConversation(null, user.id);
+      return this.chatService.createConversation(undefined, user.id);
     }
     return this.chatService.createConversation(user.id);
   }

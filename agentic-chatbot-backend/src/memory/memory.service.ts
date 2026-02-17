@@ -14,8 +14,13 @@ export class MemoryService {
     private configService: ConfigService,
   ) {}
 
-  async saveShortTermMemory(userId: string, key: string, value: string): Promise<any> {
-    const ttl = this.configService.get<number>('memory.shortTermTtl') || 3600000;
+  async saveShortTermMemory(
+    userId: string,
+    key: string,
+    value: string,
+  ): Promise<any> {
+    const ttl =
+      this.configService.get<number>('memory.shortTermTtl') || 3600000;
     const expiresAt = new Date(Date.now() + ttl);
 
     // Upsert: update if exists, create if not
@@ -47,7 +52,8 @@ export class MemoryService {
     value: string,
     category?: string,
   ): Promise<any> {
-    const maxPerUser = this.configService.get<number>('memory.longTermMaxPerUser') || 500;
+    const maxPerUser =
+      this.configService.get<number>('memory.longTermMaxPerUser') || 500;
 
     // Check memory limit
     const count = await this.memoryRepo.count({

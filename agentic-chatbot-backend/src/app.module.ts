@@ -18,6 +18,10 @@ import { MemoryModule } from './memory/memory.module';
 import { LoggingModule } from './logging/logging.module';
 import { HandoffModule } from './handoff/handoff.module';
 import { KnowledgeBaseModule } from './knowledge-base/knowledge-base.module';
+import { SafetyModule } from './safety/safety.module';
+import { TriageModule } from './triage/triage.module';
+import { ConsentModule } from './consent/consent.module';
+import { FollowUpModule } from './follow-up/follow-up.module';
 
 // Entities
 import { User } from './users/entities/user.entity';
@@ -29,8 +33,29 @@ import { KnowledgeDocument } from './rag/entities/knowledge-document.entity';
 import { Memory } from './memory/entities/memory.entity';
 import { AgentLog } from './logging/entities/agent-log.entity';
 import { HumanHandoff } from './handoff/entities/human-handoff.entity';
+import { SafetyAlert } from './safety/entities/safety-alert.entity';
+import { SymptomAssessment } from './triage/entities/symptom-assessment.entity';
+import { PatientConsent } from './consent/entities/patient-consent.entity';
+import { FollowUp } from './follow-up/entities/follow-up.entity';
 
 import { JwtAuthGuard } from './common/guards';
+
+// All entities for TypeORM
+const entities = [
+  User,
+  Conversation,
+  Message,
+  Appointment,
+  Ticket,
+  KnowledgeDocument,
+  Memory,
+  AgentLog,
+  HumanHandoff,
+  SafetyAlert,
+  SymptomAssessment,
+  PatientConsent,
+  FollowUp,
+];
 
 @Module({
   imports: [
@@ -49,9 +74,11 @@ import { JwtAuthGuard } from './common/guards';
         if (dbType === 'sqlite') {
           return {
             type: 'sqljs' as any,
-            location: configService.get<string>('database.database') || './data/agentic-chatbot.sqlite',
+            location:
+              configService.get<string>('database.database') ||
+              './data/healthcare-chatbot.sqlite',
             autoSave: true,
-            entities: [User, Conversation, Message, Appointment, Ticket, KnowledgeDocument, Memory, AgentLog, HumanHandoff],
+            entities,
             synchronize: true, // Disable in production
             logging: configService.get<string>('nodeEnv') === 'development',
           };
@@ -64,7 +91,7 @@ import { JwtAuthGuard } from './common/guards';
           username: configService.get<string>('database.username'),
           password: configService.get<string>('database.password'),
           database: configService.get<string>('database.database'),
-          entities: [User, Conversation, Message, Appointment, Ticket, KnowledgeDocument, Memory, AgentLog, HumanHandoff],
+          entities,
           synchronize: true, // Disable in production
           logging: configService.get<string>('nodeEnv') === 'development',
         };
@@ -84,6 +111,10 @@ import { JwtAuthGuard } from './common/guards';
     LoggingModule,
     HandoffModule,
     KnowledgeBaseModule,
+    SafetyModule,
+    TriageModule,
+    ConsentModule,
+    FollowUpModule,
   ],
   controllers: [AppController],
   providers: [

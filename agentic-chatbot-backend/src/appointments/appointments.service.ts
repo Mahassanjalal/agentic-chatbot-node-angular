@@ -19,7 +19,8 @@ export class AppointmentsService {
     if (appointmentDate < new Date()) {
       return {
         success: false,
-        message: 'Cannot book appointments in the past. Please choose a future date and time.',
+        message:
+          'Cannot book appointments in the past. Please choose a future date and time.',
       };
     }
 
@@ -88,7 +89,7 @@ export class AppointmentsService {
 
     return {
       success: true,
-      data: appointments.map(a => ({
+      data: appointments.map((a) => ({
         id: a.id,
         date: a.date,
         time: a.time,
@@ -111,7 +112,9 @@ export class AppointmentsService {
     }
 
     appointment.status = AppointmentStatus.CANCELLED;
-    appointment.notes = reason ? `${appointment.notes || ''}\nCancellation reason: ${reason}` : appointment.notes;
+    appointment.notes = reason
+      ? `${appointment.notes || ''}\nCancellation reason: ${reason}`
+      : appointment.notes;
     await this.appointmentRepo.save(appointment);
 
     return {

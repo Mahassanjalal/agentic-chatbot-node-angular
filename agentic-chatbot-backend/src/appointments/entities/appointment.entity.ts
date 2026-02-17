@@ -57,7 +57,10 @@ export class Appointment {
   @UpdateDateColumn()
   updatedAt: Date;
 
-  @ManyToOne(() => User, (user) => user.appointments, { nullable: true, onDelete: 'SET NULL' })
+  @ManyToOne(() => User, (user) => user.appointments, {
+    nullable: true,
+    onDelete: 'SET NULL',
+  })
   @JoinColumn({ name: 'userId' })
   user: User;
 }

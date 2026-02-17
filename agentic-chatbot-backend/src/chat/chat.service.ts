@@ -18,7 +18,10 @@ export class ChatService {
     private configService: ConfigService,
   ) {}
 
-  async createConversation(userId?: string, guestSessionId?: string): Promise<Conversation> {
+  async createConversation(
+    userId?: string,
+    guestSessionId?: string,
+  ): Promise<Conversation> {
     const conversation = this.conversationRepo.create({
       userId,
       guestSessionId,
@@ -60,13 +63,14 @@ export class ChatService {
     toolCalls?: any,
     toolResults?: any,
   ): Promise<Message> {
-    const message = this.messageRepo.create({
+    const messageData = {
       conversationId,
       role,
       content,
-      toolCalls: toolCalls ? JSON.stringify(toolCalls) : null,
-      toolResults: toolResults ? JSON.stringify(toolResults) : null,
-    });
+      toolCalls: toolCalls ? JSON.stringify(toolCalls) : undefined,
+      toolResults: toolResults ? JSON.stringify(toolResults) : undefined,
+    } as Partial<Message>;
+    const message = this.messageRepo.create(messageData);
     return this.messageRepo.save(message);
   }
 
@@ -74,14 +78,18 @@ export class ChatService {
     conversationId: string,
     role: Role,
   ): Promise<Message[]> {
-    const limitKey = role === Role.ADMIN ? 'admin' : role === Role.GUEST ? 'guest' : 'user';
-    const limit = this.configService.get<number>(`contextLimits.${limitKey}`) || 20;
+    const limitKey =
+      role === Role.ADMIN ? 'admin' : role === Role.GUEST ? 'guest' : 'user';
+    const limit =
+      this.configService.get<number>(`contextLimits.${limitKey}`) || 20;
 
-    return this.messageRepo.find({
-      where: { conversationId },
-      order: { createdAt: 'DESC' },
-      take: limit,
-    }).then(messages => messages.reverse());
+    return this.messageRepo
+      .find({
+        where: { conversationId },
+        order: { createdAt: 'DESC' },
+        take: limit,
+      })
+      .then((messages) => messages.reverse());
   }
 
   async updateConversationTitle(id: string, title: string): Promise<void> {

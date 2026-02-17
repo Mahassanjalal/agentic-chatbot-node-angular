@@ -105,11 +105,14 @@ export class TicketsService {
     };
   }
 
-  async updateTicket(ticketNumber: string, data: {
-    comment?: string;
-    status?: string;
-    resolution?: string;
-  }): Promise<any> {
+  async updateTicket(
+    ticketNumber: string,
+    data: {
+      comment?: string;
+      status?: string;
+      resolution?: string;
+    },
+  ): Promise<any> {
     const ticket = await this.ticketRepo.findOne({ where: { ticketNumber } });
     if (!ticket) {
       return { success: false, message: `Ticket ${ticketNumber} not found` };

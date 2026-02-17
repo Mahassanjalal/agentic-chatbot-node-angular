@@ -11,7 +11,7 @@ import { Server, Socket } from 'socket.io';
 import { Logger, UseGuards } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ChatService } from './chat.service';
-import { AgentOrchestratorService } from '../agent/agent-orchestrator.service';
+import { HealthcareOrchestratorService } from '../agent/healthcare-orchestrator.service';
 import { Role } from '../common/enums';
 
 @WebSocketGateway({
@@ -29,7 +29,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   constructor(
     private chatService: ChatService,
-    private agentOrchestrator: AgentOrchestratorService,
+    private healthcareOrchestrator: HealthcareOrchestratorService,
     private jwtService: JwtService,
   ) {}
 
@@ -57,8 +57,13 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         };
       }
 
-      this.logger.log(`Client connected: ${client.id} (${client.data.user.role})`);
-      client.emit('connected', { userId: client.data.user.id, role: client.data.user.role });
+      this.logger.log(
+        `Client connected: ${client.id} (${client.data.user.role})`,
+      );
+      client.emit('connected', {
+        userId: client.data.user.id,
+        role: client.data.user.role,
+      });
     } catch (error) {
       this.logger.error(`Connection error: ${error.message}`);
       client.disconnect();
@@ -81,11 +86,17 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       let conversationId = data.conversationId;
       if (!conversationId) {
         const conversation = user.isGuest
-          ? await this.chatService.createConversation(null, user.id)
+          ? await this.chatService.createConversation(undefined, user.id)
           : await this.chatService.createConversation(user.id);
         conversationId = conversation.id;
-        client.emit('conversationCreated', { conversationId, title: 'New Conversation' });
+        client.emit('conversationCreated', {
+          conversationId,
+          title: 'New Conversation',
+        });
       }
+
+      // Generate message ID
+      const messageId = `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
       // Save user message
       await this.chatService.addMessage(conversationId, 'user', data.content);
@@ -93,27 +104,28 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       // Emit typing indicator
       client.emit('agentTyping', { conversationId, isTyping: true });
 
-      // Process through agent orchestrator
-      const response = await this.agentOrchestrator.processMessage({
+      // Process through healthcare orchestrator
+      const response = await this.healthcareOrchestrator.processMessage({
         conversationId,
-        userId: user.id,
+        messageId,
+        userMessage: data.content,
+        userId: user.isGuest ? undefined : user.id,
+        guestSessionId: user.isGuest ? user.id : undefined,
         role: user.role as Role,
-        content: data.content,
-        isGuest: user.isGuest,
       });
 
       // Save assistant response
       await this.chatService.addMessage(
         conversationId,
         'assistant',
-        response.content,
-        response.toolCalls,
-        response.toolResults,
+        response.message,
       );
 
       // Update conversation title if first message
       if (!data.conversationId) {
-        const title = data.content.substring(0, 50) + (data.content.length > 50 ? '...' : '');
+        const title =
+          data.content.substring(0, 50) +
+          (data.content.length > 50 ? '...' : '');
         await this.chatService.updateConversationTitle(conversationId, title);
       }
 
@@ -125,8 +137,10 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         conversationId,
         message: {
           role: 'assistant',
-          content: response.content,
-          toolCalls: response.toolCalls,
+          content: response.message,
+          agentType: response.agentType,
+          toolsUsed: response.toolsUsed,
+          disclaimer: response.disclaimer,
           timestamp: new Date().toISOString(),
         },
       });
@@ -139,10 +153,17 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         });
       }
     } catch (error) {
-      this.logger.error(`Message processing error: ${error.message}`, error.stack);
-      client.emit('agentTyping', { conversationId: data.conversationId, isTyping: false });
+      this.logger.error(
+        `Message processing error: ${error.message}`,
+        error.stack,
+      );
+      client.emit('agentTyping', {
+        conversationId: data.conversationId,
+        isTyping: false,
+      });
       client.emit('error', {
-        message: 'An error occurred while processing your message. Please try again.',
+        message:
+          'An error occurred while processing your message. Please try again.',
         conversationId: data.conversationId,
       });
     }
@@ -154,7 +175,9 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @MessageBody() data: { conversationId: string },
   ) {
     client.join(`conversation_${data.conversationId}`);
-    this.logger.log(`Client ${client.id} joined conversation ${data.conversationId}`);
+    this.logger.log(
+      `Client ${client.id} joined conversation ${data.conversationId}`,
+    );
   }
 
   @SubscribeMessage('leaveConversation')

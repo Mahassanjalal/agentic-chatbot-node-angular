@@ -21,6 +21,7 @@ export class ChatContainerComponent implements OnInit, OnDestroy, AfterViewCheck
   isConnected = false;
   sidebarOpen = true;
   handoffMessage: string | null = null;
+  showDisclaimer = true; // Show medical disclaimer
 
   private subscriptions: Subscription[] = [];
 

@@ -14,9 +14,10 @@ import { UsersModule } from '../users/users.module';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
-        secret: configService.get<string>('jwt.secret'),
+        secret: configService.get<string>('jwt.secret') || 'default-secret',
         signOptions: {
-          expiresIn: configService.get<string>('jwt.expiration'),
+          expiresIn: (configService.get<string>('jwt.expiration') ||
+            '24h') as any,
         },
       }),
       inject: [ConfigService],

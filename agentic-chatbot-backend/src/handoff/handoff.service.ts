@@ -37,7 +37,9 @@ export class HandoffService {
     return {
       success: true,
       data: { handoffId: saved.id, status: saved.status },
-      message: 'Your request has been escalated to a human agent. A team member will be with you shortly. Your handoff reference ID is: ' + saved.id,
+      message:
+        'Your request has been escalated to a human agent. A team member will be with you shortly. Your handoff reference ID is: ' +
+        saved.id,
     };
   }
 
